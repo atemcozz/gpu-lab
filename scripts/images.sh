@@ -6,13 +6,13 @@ image_info() {
 
 resolve_sdk() {
     local info
-    info=$(image_info "${SDK_IMAGE:-gem5-gpu-hsakmt-sdk:local}")
+    info=$(image_info "${SDK_IMAGE:-ghcr.io/ripopov/gem5-gpu-hsakmt-sdk:latest}")
     read -r sdk platform revision <<< "$info"
 }
 
 resolve_runner() {
     local info runner_platform runner_revision
-    info=$(image_info "${RUNNER_IMAGE:-gem5-gpu-hsakmt-runner:local}")
+    info=$(image_info "${RUNNER_IMAGE:-ghcr.io/ripopov/gem5-gpu-hsakmt-sdk:latest}")
     read -r runner runner_platform runner_revision <<< "$info"
     if [[ "$platform" != "$runner_platform" || -z "$revision" || "$revision" == '<no value>' || "$revision" != "$runner_revision" ]]; then
         echo 'SDK and runner must have matching platforms and nonempty rocjitsu revisions.' >&2
