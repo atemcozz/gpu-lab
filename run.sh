@@ -1,5 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
+
+export SDK_IMAGE=ghcr.io/ripopov/gem5-gpu-hsakmt-sdk:latest
+export RUNNER_IMAGE=ghcr.io/ripopov/gem5-gpu-hsakmt-runner:latest
+
 root=$(dirname -- "$(realpath -- "$0")")
 # Canonicalize a path that need not exist yet; the macOS realpath has no -m.
 abspath() {
