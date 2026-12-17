@@ -1,0 +1,11 @@
+ ./run.sh gem5-kmd hip-bf16-gemm-opt1                                                       
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/atemcozz/Documents/gpu-lab/build
+[0/2] Re-checking globbed directories...
+ninja: no work to do.
+Run output: /home/atemcozz/Documents/gpu-lab/build/results/gem5-kmd/hip-bf16-gemm-opt1/run-RBYWXU3Q
+hip-bf16-gemm-opt1: launching GEMM
+hip-bf16-gemm-opt1: kernel completed
+hip-bf16-gemm-opt1: PASS
+Simulation time (wall clock): 1627.911 seconds

@@ -52,7 +52,7 @@ fi
 
 # Bound the whole run for both CLI and CTest. The timing-model GEMM can take hours.
 run_timeout=480
-if [[ $backend == gem5-kmd && $sample == hip-bf16-gemm-1024x512x1024 ]]; then
+if [[ $backend == gem5-kmd && $sample == hip-bf16-gemm-* ]]; then
     run_timeout=0
 fi
 TIMEFORMAT='Simulation time (wall clock): %3R seconds'

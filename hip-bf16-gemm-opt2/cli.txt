@@ -1,0 +1,12 @@
+./run.sh gem5-kmd hip-bf16-gemm-opt2  
+-- Configuring done (0.1s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/atemcozz/Documents/gpu-lab/build
+[0/2] Re-checking globbed directories...
+[1/3] Building HIP object CMakeFiles/hip-bf16-gemm-opt2.dir/hip-bf16-gemm-opt2/main.cpp.o
+[2/3] Linking HIP executable bin/hip-bf16-gemm-opt2
+Run output: /home/atemcozz/Documents/gpu-lab/build/results/gem5-kmd/hip-bf16-gemm-opt2/run-Zug0CFoS
+hip-bf16-gemm-opt2: launching GEMM
+hip-bf16-gemm-opt2: kernel completed
+hip-bf16-gemm-opt2: PASS
+Simulation time (wall clock): 757.372 seconds
