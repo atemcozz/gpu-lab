@@ -1,4 +1,4 @@
-#include "../hip-bf16-gemm-1024x512x1024/bf16-gemm.hpp"
+#include "bf16-gemm.hpp"
 
 #include <cmath>
 
@@ -17,13 +17,13 @@ __global__ void gemm(const Bf16* a, const Bf16* b, const float* c, float* d)
 
     const int local_row = threadIdx.y;
     const int local_col = threadIdx.x;
-    const int base_row = blockIdx.y * tile_size + local_row;
-    const int base_col = blockIdx.x * tile_size + local_col;
+    const int base_row = blockIdx.y * TILE_SZ + local_row;
+    const int base_col = blockIdx.x * TILE_SZ + local_col;
 
     float sum[2][2];
     for (int i = 0; i < 2; ++i) {
         for (int j = 0; j < 2; ++j) {
-            sum[i][j] = c[(base_row + i * block_dim) * N + (base_col + j * block_dim)];
+            sum[i][j] = c[(base_row + i * BLK_DIM) * N + (base_col + j * BLK_DIM)];
         }
     }
 
@@ -58,16 +58,16 @@ __global__ void gemm(const Bf16* a, const Bf16* b, const float* c, float* d)
 
     for (int i = 0; i < 2; ++i) {
         for (int j = 0; j < 2; ++j) {
-            d[(base_row + i * block_dim) * N + (base_col + j * block_dim)] = sum[i][j];
+            d[(base_row + i * BLK_DIM) * N + (base_col + j * BLK_DIM)] = sum[i][j];
         }
     }
 }
 
 void launch(const Bf16* a, const Bf16* b, const float* c, float* d)
 {
-    static_assert(M % tile_size == 0 && N % tile_size == 0 && K % tile_size == 0);
+    static_assert(M % TILE_SZ == 0 && N % TILE_SZ == 0 && K % TILE_SZ == 0);
     const dim3 block(BLK_DIM, BLK_DIM);
-    const dim3 grid(N / tile_size, M / tile_size);
+    const dim3 grid(N / TILE_SZ, M / TILE_SZ);
     gemm<<<grid, block>>>(a, b, c, d);
 }
 
