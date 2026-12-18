@@ -23,12 +23,13 @@ __global__ void gemm(const Bf16* a, const Bf16* b, const float* c, float* d)
     float sum[2][2];
     for (int i = 0; i < 2; ++i) {
         for (int j = 0; j < 2; ++j) {
-            sum[i][j] = c[(base_row + i * BLK_DIM) * N + (base_col + j * BLK_DIM)];
+            // c[ row [+16], col [+16]  ]
+            sum[i][j] = c[(base_row + i * BLK_DIM) * N_ + (base_col + j * BLK_DIM)];
         }
     }
 
     for (int tile_k = 0; tile_k < K; tile_k += TILE_SZ) {
-        // each thread loads 2x2 elements cooperatively into LDS
+        //each thread loads 2x2 elements cooperatively into LDS
         for (int i = 0; i < 2; ++i) {
             for (int j = 0; j < 2; ++j) {
                 const int row_off = i * BLK_DIM;
@@ -36,7 +37,7 @@ __global__ void gemm(const Bf16* a, const Bf16* b, const float* c, float* d)
                 tile_a[local_row + row_off][local_col + col_off] =
                     static_cast<float>(a[(base_row + row_off) * K + tile_k + local_col + col_off]);
                 tile_b[local_row + row_off][local_col + col_off] =
-                    static_cast<float>(b[(tile_k + local_row + row_off) * N + (base_col + col_off)]);
+                    static_cast<float>(b[(tile_k + local_row + row_off) * N_ + (base_col + col_off)]);
             }
         }
         __syncthreads();
@@ -58,16 +59,16 @@ __global__ void gemm(const Bf16* a, const Bf16* b, const float* c, float* d)
 
     for (int i = 0; i < 2; ++i) {
         for (int j = 0; j < 2; ++j) {
-            d[(base_row + i * BLK_DIM) * N + (base_col + j * BLK_DIM)] = sum[i][j];
+            d[(base_row + i * BLK_DIM) * N_ + (base_col + j * BLK_DIM)] = sum[i][j];
         }
     }
 }
 
 void launch(const Bf16* a, const Bf16* b, const float* c, float* d)
 {
-    static_assert(M % TILE_SZ == 0 && N % TILE_SZ == 0 && K % TILE_SZ == 0);
+    static_assert(M_ % TILE_SZ == 0 && N_ % TILE_SZ == 0 && K % TILE_SZ == 0);
     const dim3 block(BLK_DIM, BLK_DIM);
-    const dim3 grid(N / TILE_SZ, M / TILE_SZ);
+    const dim3 grid(N_ / TILE_SZ, M_ / TILE_SZ);
     gemm<<<grid, block>>>(a, b, c, d);
 }
 

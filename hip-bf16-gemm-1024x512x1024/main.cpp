@@ -11,12 +11,12 @@ __global__ void gemm(const Bf16* a, const Bf16* b, const float* c, float* d)
 {
     const int row = blockIdx.y * blockDim.y + threadIdx.y;
     const int col = blockIdx.x * blockDim.x + threadIdx.x;
-    const int out = row * N + col;
+    const int out = row * N_ + col;
 
     float acc = c[out];
     for (int k = 0; k < K; ++k) {
         acc = fmaf(static_cast<float>(a[row * K + k]),
-                   static_cast<float>(b[k * N + col]), acc);
+                   static_cast<float>(b[k * N_ + col]), acc);
     }
     d[out] = acc;
 }
@@ -24,9 +24,9 @@ __global__ void gemm(const Bf16* a, const Bf16* b, const float* c, float* d)
 void launch(const Bf16* a, const Bf16* b, const float* c, float* d)
 {
     constexpr int block_size = 16;
-    static_assert(M % block_size == 0 && N % block_size == 0);
+    static_assert(M_ % block_size == 0 && N_ % block_size == 0);
     const dim3 block(block_size, block_size);
-    const dim3 grid(N / block_size, M / block_size);
+    const dim3 grid(N_ / block_size, M_ / block_size);
     gemm<<<grid, block>>>(a, b, c, d);
 }
 

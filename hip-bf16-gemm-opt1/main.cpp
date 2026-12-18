@@ -19,11 +19,11 @@ __global__ void gemm(const Bf16* a, const Bf16* b, const float* c, float* d)
     const int row = blockIdx.y * TILE_SZ + local_row;
     const int col = blockIdx.x * TILE_SZ + local_col;
 
-    float sum = c[row * N + col];
+    float sum = c[row * N_ + col];
 
     for (int tile_k = 0; tile_k < K; tile_k += TILE_SZ) {
         tile_a[local_row][local_col] = static_cast<float>(a[row * K + tile_k + local_col]);
-        tile_b[local_row][local_col] = static_cast<float>(b[(tile_k + local_row) * N + col]);
+        tile_b[local_row][local_col] = static_cast<float>(b[(tile_k + local_row) * N_ + col]);
         __syncthreads();
 
         for (int k = 0; k < TILE_SZ; ++k) {
@@ -33,14 +33,14 @@ __global__ void gemm(const Bf16* a, const Bf16* b, const float* c, float* d)
         __syncthreads();
     }
 
-    d[row * N + col] = sum;
+    d[row * N_ + col] = sum;
 }
 
 void launch(const Bf16* a, const Bf16* b, const float* c, float* d)
 {
-    static_assert(M % TILE_SZ == 0 && N % TILE_SZ == 0 && K % TILE_SZ == 0);
+    static_assert(M_ % TILE_SZ == 0 && N_ % TILE_SZ == 0 && K % TILE_SZ == 0);
     const dim3 block(TILE_SZ, TILE_SZ);
-    const dim3 grid(N / TILE_SZ, M / TILE_SZ);
+    const dim3 grid(N_ / TILE_SZ, M_ / TILE_SZ);
     gemm<<<grid, block>>>(a, b, c, d);
 }
 
